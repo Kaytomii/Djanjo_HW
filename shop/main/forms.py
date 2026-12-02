@@ -46,3 +46,83 @@ class QuestionnaireForm(forms.Form):
         label="Погоджуюся на обробку наданих даних",
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
+
+
+class LoginForm(forms.Form):
+    login = forms.CharField(
+        label="Логін",
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    password = forms.CharField(
+        label="Пароль",
+        widget=forms.PasswordInput(attrs={"class": "form-control"}),
+    )
+
+
+class NumbersForm(forms.Form):
+    number1 = forms.FloatField(
+        label="Перше число",
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "any"}),
+    )
+    number2 = forms.FloatField(
+        label="Друге число",
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "any"}),
+    )
+    number3 = forms.FloatField(
+        label="Третє число",
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "any"}),
+    )
+    operation = forms.ChoiceField(
+        label="Операція",
+        choices=[
+            ("min", "Мінімум"),
+            ("max", "Максимум"),
+            ("average", "Середнє арифметичне"),
+        ],
+        widget=forms.RadioSelect,
+    )
+
+
+class RegistrationForm(forms.Form):
+    first_name = forms.CharField(
+        label="Ім'я",
+        max_length=50,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    last_name = forms.CharField(
+        label="Прізвище",
+        max_length=50,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    age = forms.IntegerField(
+        label="Вік",
+        min_value=1,
+        max_value=120,
+        widget=forms.NumberInput(attrs={"class": "form-control"}),
+    )
+    email = forms.EmailField(
+        label="Email",
+        widget=forms.EmailInput(attrs={"class": "form-control"}),
+    )
+    gender = forms.ChoiceField(
+        label="Стать",
+        choices=[("Чоловіча", "Чоловіча"), ("Жіноча", "Жіноча")],
+        widget=forms.RadioSelect,
+    )
+    address = forms.CharField(
+        label="Адреса для доставки",
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+    )
+    subscribe = forms.BooleanField(
+        label="Бажаєте підписатися на новини нашого інтернет-магазину?",
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+
+
+class YearForm(forms.Form):
+    year = forms.IntegerField(
+        label="Рік",
+        min_value=1,
+        widget=forms.NumberInput(attrs={"class": "form-control"}),
+    )

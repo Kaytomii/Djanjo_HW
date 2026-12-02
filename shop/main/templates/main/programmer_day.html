@@ -1,0 +1,23 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}День програміста{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+    <h1 class="mb-3">День програміста</h1>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            {{ form.year.label_tag }}
+            {{ form.year }}
+            {% for error in form.year.errors %}
+                <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary">Показати дату</button>
+    </form>
+    {% if result %}
+        <div class="alert alert-success mt-3">Результат: {{ result }}</div>
+    {% endif %}
+</div>
+{% endblock %}

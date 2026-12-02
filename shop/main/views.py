@@ -1,11 +1,18 @@
 import datetime as dt
+import datetime
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.contrib import messages
 from .cards import cards
 
-from .forms import QuestionnaireForm
+from .forms import (
+    LoginForm,
+    NumbersForm,
+    QuestionnaireForm,
+    RegistrationForm,
+    YearForm,
+)
 from .models import Card, Tag, QuestionnaireResponse
 
 
@@ -102,3 +109,79 @@ def test_create(_request: HttpRequest) -> HttpResponse:
     card.tags.add(tag)
 
     return HttpResponse("ok")
+
+
+def login(request: HttpRequest) -> HttpResponse:
+    users = {
+        "admin": {"password": "admin123", "access": "Адміністратор"},
+        "user": {"password": "user123", "access": "Користувач"},
+    }
+    form = LoginForm(request.POST or None)
+    result = None
+
+    if request.method == "POST" and form.is_valid():
+        login_name = form.cleaned_data["login"]
+        password = form.cleaned_data["password"]
+        account = users.get(login_name)
+        if account and account["password"] == password:
+            result = f"Вітаємо, {login_name}! Рівень доступу: {account['access']}."
+        else:
+            result = "Неправильний логін або пароль."
+
+    return render(request, "main/login.html", {"form": form, "result": result})
+
+
+def numbers(request: HttpRequest) -> HttpResponse:
+    form = NumbersForm(request.POST or None)
+    result = None
+
+    if request.method == "POST" and form.is_valid():
+        numbers = [
+            form.cleaned_data["number1"],
+            form.cleaned_data["number2"],
+            form.cleaned_data["number3"],
+        ]
+        operation = form.cleaned_data["operation"]
+        if operation == "min":
+            result = min(numbers)
+        elif operation == "max":
+            result = max(numbers)
+        else:
+            result = sum(numbers) / 3
+
+    return render(request, "main/numbers.html", {"form": form, "result": result})
+
+
+def registration(request: HttpRequest) -> HttpResponse:
+    form = RegistrationForm(request.POST or None)
+    data = None
+
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        data["subscribe"] = "Так" if data["subscribe"] else "Ні"
+
+    return render(request, "main/registration.html", {"form": form, "data": data})
+
+
+def programmer_day(request: HttpRequest) -> HttpResponse:
+    form = YearForm(request.POST or None)
+    result = None
+
+    if request.method == "POST" and form.is_valid():
+        year = form.cleaned_data["year"]
+        try:
+            day = datetime.date(year, 1, 1) + datetime.timedelta(days=255)
+            weekdays = [
+                "понеділок",
+                "вівторок",
+                "середа",
+                "четвер",
+                "п'ятниця",
+                "субота",
+                "неділя",
+            ]
+            result = f"{day.day} вересня ({weekdays[day.weekday()]})"
+        except (ValueError, OverflowError):
+            form.add_error("year", "Введіть коректний рік.")
+
+    return render(request, "main/programmer_day.html", {"form": form, "result": result})

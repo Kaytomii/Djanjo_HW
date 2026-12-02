@@ -1,0 +1,27 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Вхід{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+    <h1 class="mb-3">Вхід на сайт</h1>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            {{ form.login.label_tag }}
+            {{ form.login }}
+        </div>
+        <div class="mb-3">
+            {{ form.password.label_tag }}
+            {{ form.password }}
+        </div>
+        <button type="submit" class="btn btn-primary">Увійти</button>
+    </form>
+    {% if result %}
+        <div class="alert {% if 'Неправильний' in result %}alert-danger{% else %}alert-success{% endif %} mt-3">
+            {{ result }}
+        </div>
+    {% endif %}
+    <p class="mt-3 text-muted">Адміністратор: admin / admin123. Користувач: user / user123.</p>
+</div>
+{% endblock %}

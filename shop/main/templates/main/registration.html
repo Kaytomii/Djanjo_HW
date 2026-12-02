@@ -1,0 +1,47 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Реєстрація{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+    <h1 class="mb-3">Реєстрація в магазині</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            {% if field.name == "gender" %}
+                <div class="mb-3">
+                    {{ field.label_tag }}
+                    {% for radio in field %}
+                        <div class="form-check">
+                            {{ radio.tag }} {{ radio.choice_label }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% elif field.name == "subscribe" %}
+                <div class="mb-3 form-check">
+                    {{ field }} {{ field.label_tag }}
+                </div>
+            {% else %}
+                <div class="mb-3">
+                    {{ field.label_tag }}
+                    {{ field }}
+                </div>
+            {% endif %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Зареєструватися</button>
+    </form>
+
+    {% if data %}
+        <div class="alert alert-success mt-4">
+            <h2 class="h4">Введені дані</h2>
+            <p><strong>Ім'я:</strong> {{ data.first_name }}</p>
+            <p><strong>Прізвище:</strong> {{ data.last_name }}</p>
+            <p><strong>Вік:</strong> {{ data.age }}</p>
+            <p><strong>Email:</strong> {{ data.email }}</p>
+            <p><strong>Стать:</strong> {{ data.gender }}</p>
+            <p><strong>Адреса доставки:</strong> {{ data.address }}</p>
+            <p><strong>Підписка на новини:</strong> {{ data.subscribe }}</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
