@@ -10,6 +10,10 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
+from django.contrib.auth import login as auth_login, logout as auth_logout
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.models import Group
 from django.db.models import Q
 from .cards import cards
 
@@ -20,8 +24,17 @@ from .forms import (
     RegistrationForm,
     YearForm,
     ContactForm,
+    ReaderRegistrationForm,
 )
-from .models import Card, Tag, QuestionnaireResponse, Contact
+from .models import (
+    Book,
+    BorrowRecord,
+    Card,
+    Contact,
+    QuestionnaireResponse,
+    Reader,
+    Tag,
+)
 
 
 # Create your views here.
@@ -359,3 +372,74 @@ def delete_contact(request: HttpRequest, contact_id: int) -> HttpResponse:
         contact.delete()
         return redirect("contacts")
     return render(request, "main/contact_delete.html", {"contact": contact})
+
+
+def django_login(request: HttpRequest) -> HttpResponse:
+    if request.user.is_authenticated:
+        return redirect("library_books")
+    form = AuthenticationForm(request, data=request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        auth_login(request, form.get_user())
+        return redirect("library_books")
+    return render(request, "main/auth_login.html", {"form": form})
+
+
+def django_logout(request: HttpRequest) -> HttpResponse:
+    auth_logout(request)
+    return redirect("django_login")
+
+
+def reader_register(request: HttpRequest) -> HttpResponse:
+    if request.user.is_authenticated:
+        return redirect("library_books")
+    form = ReaderRegistrationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        Reader.objects.create(
+            user=user,
+            first_name=form.cleaned_data["first_name"],
+            last_name=form.cleaned_data["last_name"],
+            phone=form.cleaned_data["phone"],
+            email=form.cleaned_data["email"],
+        )
+        reader_group, _ = Group.objects.get_or_create(name="Readers")
+        user.groups.add(reader_group)
+        auth_login(request, user)
+        return redirect("library_books")
+    return render(request, "main/reader_register.html", {"form": form})
+
+
+@login_required
+def library_books(request: HttpRequest) -> HttpResponse:
+    mode = request.GET.get("mode", "all")
+    books = Book.objects.all()
+    if mode == "available":
+        books = books.filter(is_available=True)
+    return render(
+        request,
+        "main/library_books.html",
+        {"books": books, "mode": mode},
+    )
+
+
+def can_manage_library(user):
+    return user.is_authenticated and (
+        user.is_staff or user.is_superuser or user.groups.filter(name="Librarians").exists()
+    )
+
+
+@user_passes_test(can_manage_library)
+def library_readers(request: HttpRequest) -> HttpResponse:
+    readers = Reader.objects.select_related("user").prefetch_related("borrow_records__book")
+    return render(request, "main/library_readers.html", {"readers": readers})
+
+
+@user_passes_test(can_manage_library)
+def reader_borrowed_books(request: HttpRequest, reader_id: int) -> HttpResponse:
+    reader = get_object_or_404(Reader, id=reader_id)
+    borrow_records = reader.borrow_records.select_related("book").order_by("-borrowed_at")
+    return render(
+        request,
+        "main/reader_borrowed_books.html",
+        {"reader": reader, "borrow_records": borrow_records},
+    )

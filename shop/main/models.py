@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 # Create your models here.
 
@@ -52,3 +53,57 @@ class Contact(models.Model):
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
+
+
+class Book(models.Model):
+    title = models.CharField(max_length=200)
+    author = models.CharField(max_length=200)
+    publication_year = models.PositiveIntegerField()
+    genre = models.CharField(max_length=100)
+    publisher = models.CharField(max_length=150)
+    is_available = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.title
+
+
+class Reader(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="reader_profile",
+        null=True,
+        blank=True,
+    )
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    phone = models.CharField(max_length=30)
+    email = models.EmailField()
+    registration_date = models.DateField(auto_now_add=True)
+    books = models.ManyToManyField(
+        Book,
+        through="BorrowRecord",
+        related_name="readers",
+        blank=True,
+    )
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name}"
+
+
+class BorrowRecord(models.Model):
+    reader = models.ForeignKey(
+        Reader,
+        on_delete=models.CASCADE,
+        related_name="borrow_records",
+    )
+    book = models.ForeignKey(
+        Book,
+        on_delete=models.CASCADE,
+        related_name="borrow_records",
+    )
+    borrowed_at = models.DateField(auto_now_add=True)
+    returned_at = models.DateField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.reader} - {self.book}"

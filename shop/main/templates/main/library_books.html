@@ -1,0 +1,54 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Книги{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h1 class="mb-2">Бібліотека</h1>
+        <div>
+            <a href="{% url 'library_books' %}?mode=all" class="btn {% if mode == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                Усі книги
+            </a>
+            <a href="{% url 'library_books' %}?mode=available" class="btn {% if mode == 'available' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                У наявності
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Назва</th>
+                    <th>Автор</th>
+                    <th>Рік</th>
+                    <th>Стиль</th>
+                    <th>Видавництво</th>
+                    <th>Наявність</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                    <tr>
+                        <td>{{ book.title }}</td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.publication_year }}</td>
+                        <td>{{ book.genre }}</td>
+                        <td>{{ book.publisher }}</td>
+                        <td>
+                            {% if book.is_available %}
+                                <span class="badge text-bg-success">Є в бібліотеці</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">У читача</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6">Книг не знайдено.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -59,6 +59,26 @@
                         <a class="nav-link" href="{% url 'countries_by_language' %}">Мови</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="{% url 'library_books' %}">Книги</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        {% if user.is_staff or user.is_superuser %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'library_readers' %}">Читачі</a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'django_logout' %}">Вихід</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'django_login' %}">Увійти</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'reader_register' %}">Реєстрація читача</a>
+                        </li>
+                    {% endif %}
+                    <li class="nav-item">
                         <a class="nav-link" href="#">Послуги</a>
                     </li>
                     <li class="nav-item">

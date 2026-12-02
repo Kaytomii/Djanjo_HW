@@ -1,6 +1,8 @@
 from django.test import TestCase
 
-from .models import Contact, QuestionnaireResponse
+from django.contrib.auth.models import Group, User
+
+from .models import Book, Contact, QuestionnaireResponse, Reader
 
 
 # Перевіряємо збереження валідних відповідей і показ помилок для некоректних.
@@ -91,3 +93,63 @@ class ContactViewTests(TestCase):
         response = self.client.post(f"/contacts/{self.contact.id}/delete/")
         self.assertRedirects(response, "/contacts/")
         self.assertFalse(Contact.objects.filter(id=self.contact.id).exists())
+
+
+class LibraryViewTests(TestCase):
+    def setUp(self):
+        Book.objects.create(
+            title="Available Book",
+            author="Author One",
+            publication_year=2020,
+            genre="Novel",
+            publisher="Publisher One",
+            is_available=True,
+        )
+        Book.objects.create(
+            title="Borrowed Book",
+            author="Author Two",
+            publication_year=2018,
+            genre="Science",
+            publisher="Publisher Two",
+            is_available=False,
+        )
+
+    def test_reader_registration_and_available_books(self):
+        response = self.client.post(
+            "/library/register/",
+            {
+                "username": "reader1",
+                "first_name": "Ivan",
+                "last_name": "Ivanov",
+                "email": "reader@example.com",
+                "phone": "+380501112233",
+                "password1": "StrongReader123",
+                "password2": "StrongReader123",
+            },
+        )
+        self.assertRedirects(response, "/library/books/")
+        self.assertTrue(
+            User.objects.get(username="reader1").groups.filter(name="Readers").exists()
+        )
+
+        response = self.client.get("/library/books/?mode=available")
+        self.assertContains(response, "Available Book")
+        self.assertNotContains(response, "Borrowed Book")
+
+    def test_reader_cannot_open_readers_page(self):
+        user = User.objects.create_user(
+            username="reader2",
+            password="StrongReader123",
+        )
+        reader_group = Group.objects.get(name="Readers")
+        user.groups.add(reader_group)
+        Reader.objects.create(
+            user=user,
+            first_name="Petro",
+            last_name="Petrenko",
+            phone="+380671112233",
+            email="petro@example.com",
+        )
+        self.client.login(username="reader2", password="StrongReader123")
+        response = self.client.get("/library/readers/")
+        self.assertEqual(response.status_code, 302)
