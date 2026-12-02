@@ -1,0 +1,15 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Видалення контакту{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+    <h1>Видалити контакт?</h1>
+    <p>{{ contact.first_name }} {{ contact.last_name }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Видалити</button>
+        <a href="{% url 'contacts' %}" class="btn btn-secondary">Скасувати</a>
+    </form>
+</div>
+{% endblock %}

@@ -3,7 +3,9 @@ import datetime
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
+from django.db.models import Q
 from .cards import cards
 
 from .forms import (
@@ -12,8 +14,9 @@ from .forms import (
     QuestionnaireForm,
     RegistrationForm,
     YearForm,
+    ContactForm,
 )
-from .models import Card, Tag, QuestionnaireResponse
+from .models import Card, Tag, QuestionnaireResponse, Contact
 
 
 # Create your views here.
@@ -185,3 +188,42 @@ def programmer_day(request: HttpRequest) -> HttpResponse:
             form.add_error("year", "Введіть коректний рік.")
 
     return render(request, "main/programmer_day.html", {"form": form, "result": result})
+
+
+def contacts(request: HttpRequest) -> HttpResponse:
+    search = request.GET.get("search", "")
+    contacts = Contact.objects.all()
+    if search:
+        contacts = contacts.filter(
+            Q(first_name__icontains=search) | Q(last_name__icontains=search)
+        )
+    return render(
+        request,
+        "main/contacts.html",
+        {"contacts": contacts, "search": search},
+    )
+
+
+def add_contact(request: HttpRequest) -> HttpResponse:
+    form = ContactForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("contacts")
+    return render(request, "main/contact_form.html", {"form": form, "title": "Додати контакт"})
+
+
+def edit_contact(request: HttpRequest, contact_id: int) -> HttpResponse:
+    contact = get_object_or_404(Contact, id=contact_id)
+    form = ContactForm(request.POST or None, instance=contact)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("contacts")
+    return render(request, "main/contact_form.html", {"form": form, "title": "Змінити контакт"})
+
+
+def delete_contact(request: HttpRequest, contact_id: int) -> HttpResponse:
+    contact = get_object_or_404(Contact, id=contact_id)
+    if request.method == "POST":
+        contact.delete()
+        return redirect("contacts")
+    return render(request, "main/contact_delete.html", {"contact": contact})

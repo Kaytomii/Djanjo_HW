@@ -1,6 +1,6 @@
 from django.test import TestCase
 
-from .models import QuestionnaireResponse
+from .models import Contact, QuestionnaireResponse
 
 
 # Перевіряємо збереження валідних відповідей і показ помилок для некоректних.
@@ -45,3 +45,49 @@ class QuestionnaireViewTests(TestCase):
         self.assertContains(response, "This field is required.")
         self.assertContains(response, "Enter a valid email address.")
         self.assertEqual(QuestionnaireResponse.objects.count(), 0)
+
+
+class ContactViewTests(TestCase):
+    def setUp(self):
+        self.contact = Contact.objects.create(
+            first_name="Ivan",
+            last_name="Petrenko",
+            email="ivan@example.com",
+            phone="+380501234567",
+            notes="Test contact",
+        )
+
+    def test_add_edit_search_and_delete_contact(self):
+        response = self.client.post(
+            "/contacts/add/",
+            {
+                "first_name": "Olena",
+                "last_name": "Shevchenko",
+                "email": "olena@example.com",
+                "phone": "+380671112233",
+                "notes": "Friend",
+            },
+        )
+        self.assertRedirects(response, "/contacts/")
+        self.assertEqual(Contact.objects.count(), 2)
+
+        response = self.client.post(
+            f"/contacts/{self.contact.id}/edit/",
+            {
+                "first_name": "Ihor",
+                "last_name": "Petrenko",
+                "email": "ihor@example.com",
+                "phone": "+380501234567",
+                "notes": "Updated",
+            },
+        )
+        self.assertRedirects(response, "/contacts/")
+        self.contact.refresh_from_db()
+        self.assertEqual(self.contact.first_name, "Ihor")
+
+        response = self.client.get("/contacts/?search=Petrenko")
+        self.assertContains(response, "Ihor")
+
+        response = self.client.post(f"/contacts/{self.contact.id}/delete/")
+        self.assertRedirects(response, "/contacts/")
+        self.assertFalse(Contact.objects.filter(id=self.contact.id).exists())

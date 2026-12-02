@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import QuestionnaireResponse
+from .models import Contact, QuestionnaireResponse
 
 
 class QuestionnaireForm(forms.Form):
@@ -126,3 +126,16 @@ class YearForm(forms.Form):
         min_value=1,
         widget=forms.NumberInput(attrs={"class": "form-control"}),
     )
+
+
+class ContactForm(forms.ModelForm):
+    class Meta:
+        model = Contact
+        fields = ["first_name", "last_name", "email", "phone", "notes"]
+        widgets = {
+            "first_name": forms.TextInput(attrs={"class": "form-control"}),
+            "last_name": forms.TextInput(attrs={"class": "form-control"}),
+            "email": forms.EmailInput(attrs={"class": "form-control"}),
+            "phone": forms.TextInput(attrs={"class": "form-control"}),
+            "notes": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        }
