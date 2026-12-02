@@ -1,0 +1,22 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Регіони{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+    <h1 class="mb-3">Регіони світу</h1>
+    {% if regions %}
+        <div class="row g-2">
+            {% for region in regions %}
+                <div class="col-md-4">
+                    <a class="btn btn-outline-primary w-100" href="{% url 'region_detail' region %}">
+                        {{ region }}
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-danger">Не вдалося отримати дані про регіони.</div>
+    {% endif %}
+</div>
+{% endblock %}

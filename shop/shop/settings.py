@@ -28,7 +28,11 @@ SECRET_KEY = 'django-insecure-cwi@e268*gpek-*(q@6nk=*9!u*8v(t3g*fspw(-7hf0=dnnfz
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "127.0.0.1",
+    "localhost",
+    "07c9d6715c14880a3c3c673be78237c0",
+]
 # INSTALLED_APPS = [
 #     'django.contrib.admin',
 # ]

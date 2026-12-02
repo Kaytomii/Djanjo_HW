@@ -1,0 +1,20 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Столиця {{ capital }}{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+    <h1>Столиця: {{ capital }}</h1>
+    {% for country in countries %}
+        <div class="mb-4">
+            <h2 class="h4">{{ country.name }}</h2>
+            <p><strong>Регіон:</strong> {{ country.region|default:"Немає даних" }}</p>
+            <p><strong>Субрегіон:</strong> {{ country.subregion|default:"Немає даних" }}</p>
+            <p><strong>Населення:</strong> {{ country.population }}</p>
+            <p><strong>Часові пояси:</strong> {{ country.timezones|join:", " }}</p>
+        </div>
+    {% empty %}
+        <div class="alert alert-danger">Інформацію про столицю не знайдено.</div>
+    {% endfor %}
+</div>
+{% endblock %}

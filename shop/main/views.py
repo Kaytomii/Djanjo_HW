@@ -1,5 +1,10 @@
 import datetime as dt
 import datetime
+import json
+import os
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+from urllib.error import URLError
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
@@ -188,6 +193,133 @@ def programmer_day(request: HttpRequest) -> HttpResponse:
             form.add_error("year", "Введіть коректний рік.")
 
     return render(request, "main/programmer_day.html", {"form": form, "result": result})
+
+
+COUNTRYLAYER_API = "https://api.apilayer.net/countrylayer/v2"
+
+
+def get_api_data(path):
+    try:
+        access_key = os.getenv("COUNTRYLAYER_API_KEY")
+        separator = "&" if "?" in path else "?"
+        url = f"{COUNTRYLAYER_API}/{path}{separator}access_key={access_key}"
+        request = Request(
+            url,
+        )
+        with urlopen(request, timeout=10) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+            return payload
+    except (URLError, TimeoutError, json.JSONDecodeError):
+        return None
+
+
+def countries(request: HttpRequest) -> HttpResponse:
+    country_list = get_api_data("all")
+    if country_list is None:
+        country_list = []
+    if isinstance(country_list, dict):
+        country_list = []
+    country_list = sorted(
+        country_list,
+        key=lambda country: country["name"],
+    )
+    return render(request, "main/countries.html", {"countries": country_list})
+
+
+def country_detail(request: HttpRequest, code: str) -> HttpResponse:
+    data = get_api_data("all")
+    country = None
+    if isinstance(data, list):
+        country = next(
+            (item for item in data if item.get("alpha3Code", "").upper() == code.upper()),
+            None,
+        )
+    return render(request, "main/country_detail.html", {"country": country})
+
+
+def regions(request: HttpRequest) -> HttpResponse:
+    data = get_api_data("all")
+    region_names = sorted({
+        country["region"]
+        for country in data or []
+        if isinstance(country, dict) and country.get("region")
+    })
+    return render(request, "main/regions.html", {"regions": region_names})
+
+
+def region_detail(request: HttpRequest, region: str) -> HttpResponse:
+    data = get_api_data("all")
+    country_list = []
+    if isinstance(data, list):
+        country_list = [
+            item
+            for item in data
+            if item.get("region", "").lower() == region.lower()
+        ]
+    if not isinstance(country_list, list):
+        country_list = []
+    subregions = sorted({
+        country["subregion"]
+        for country in country_list
+        if country.get("subregion")
+    })
+    return render(
+        request,
+        "main/region_detail.html",
+        {
+            "region": region,
+            "countries": country_list,
+            "subregions": subregions,
+        },
+    )
+
+
+def capital_detail(request: HttpRequest, capital: str) -> HttpResponse:
+    all_countries = get_api_data("all")
+    data = []
+    if isinstance(all_countries, list):
+        data = [
+            item
+            for item in all_countries
+            if item.get("capital", "").lower() == capital.lower()
+        ]
+    return render(request, "main/capital_detail.html", {"capital": capital, "countries": data})
+
+
+def countries_by_language(request: HttpRequest) -> HttpResponse:
+    all_countries = get_api_data("all")
+    if not isinstance(all_countries, list):
+        all_countries = []
+
+    languages = {}
+    for country in all_countries:
+        for language in country.get("languages", []):
+            code = language.get("iso639_1")
+            name = language.get("name")
+            if code and name:
+                languages.setdefault(code, name)
+
+    selected_code = request.GET.get("language")
+    selected_name = languages.get(selected_code)
+    country_list = []
+    if selected_code:
+        country_list = [
+            country
+            for country in all_countries
+            if any(language.get("iso639_1") == selected_code for language in country.get("languages", []))
+        ]
+        country_list.sort(key=lambda country: country["name"])
+
+    return render(
+        request,
+        "main/languages.html",
+        {
+            "languages": sorted(languages.items(), key=lambda item: item[1]),
+            "selected_code": selected_code,
+            "selected_name": selected_name,
+            "countries": country_list,
+        },
+    )
 
 
 def contacts(request: HttpRequest) -> HttpResponse:

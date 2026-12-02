@@ -1,0 +1,22 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Країни{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+    <h1 class="mb-3">Країни світу</h1>
+    {% if countries %}
+        <div class="row g-2">
+            {% for country in countries %}
+                <div class="col-md-4">
+                    <a class="btn btn-outline-primary w-100" href="{% url 'country_detail' country.alpha3Code %}">
+                        {{ country.name }}
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-danger">Не вдалося отримати дані про країни.</div>
+    {% endif %}
+</div>
+{% endblock %}

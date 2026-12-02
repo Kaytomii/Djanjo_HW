@@ -1,0 +1,25 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Регіон {{ region }}{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+    <h1>{{ region }}</h1>
+    <p><strong>Кількість країн:</strong> {{ countries|length }}</p>
+    <p><strong>Субрегіони:</strong>
+        {% if subregions %}
+            {{ subregions|join:", " }}
+        {% else %}
+            Немає даних
+        {% endif %}
+    </p>
+    <h2 class="h4 mt-4">Країни</h2>
+    {% for country in countries %}
+        <a class="btn btn-sm btn-outline-primary mb-2" href="{% url 'country_detail' country.alpha3Code %}">
+            {{ country.name }}
+        </a>
+    {% empty %}
+        <div class="alert alert-danger">Країни цього регіону не знайдено.</div>
+    {% endfor %}
+</div>
+{% endblock %}

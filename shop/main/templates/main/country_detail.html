@@ -1,0 +1,32 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Інформація про країну{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+    {% if country %}
+        <h1>{{ country.name }}</h1>
+        <p><strong>Код:</strong> {{ country.alpha3Code }}</p>
+        <p><strong>Регіон:</strong>
+            {% if country.region %}
+                <a href="{% url 'region_detail' country.region %}">{{ country.region }}</a>
+            {% else %}
+                Немає даних
+            {% endif %}
+        </p>
+        <p><strong>Субрегіон:</strong> {{ country.subregion|default:"Немає даних" }}</p>
+        <p><strong>Столиця:</strong>
+            {% if country.capital %}
+                <a href="{% url 'capital_detail' country.capital %}">{{ country.capital }}</a>
+            {% else %}
+                Немає даних
+            {% endif %}
+        </p>
+        <p><strong>Населення:</strong> {{ country.population }}</p>
+        <p><strong>Площа:</strong> {{ country.area }} км²</p>
+        <a href="{% url 'countries' %}" class="btn btn-secondary">До всіх країн</a>
+    {% else %}
+        <div class="alert alert-danger">Країну не знайдено.</div>
+    {% endif %}
+</div>
+{% endblock %}
