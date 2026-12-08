@@ -5,6 +5,7 @@ from django.contrib.auth.models import Group, User
 from .models import (
     Book,
     Buyer,
+    Category,
     Contact,
     Product,
     QuestionnaireResponse,
@@ -254,3 +255,60 @@ class AccountCookieTests(TestCase):
         responses = [self.client.get("/rules/") for _ in range(11)]
         self.assertTrue(all(response.status_code == 200 for response in responses[:10]))
         self.assertEqual(responses[10].status_code, 429)
+
+
+class CategoryAPITests(TestCase):
+    def setUp(self):
+        self.client.cookies["accepted_rules"] = "1"
+        self.list_url = "/api/categories/"
+
+    def test_category_crud(self):
+        response = self.client.post(
+            self.list_url,
+            {"name": "Electronics"},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 201)
+        category_id = response.json()["id"]
+        self.assertEqual(Category.objects.get().name, "Electronics")
+
+        detail_url = f"{self.list_url}{category_id}/"
+        response = self.client.get(detail_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"id": category_id, "name": "Electronics"})
+
+        response = self.client.get(self.list_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()), 1)
+
+        response = self.client.patch(
+            detail_url,
+            {"name": "Devices"},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["name"], "Devices")
+
+        response = self.client.put(
+            detail_url,
+            {"name": "Home devices"},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["name"], "Home devices")
+
+        response = self.client.delete(detail_url)
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Category.objects.exists())
+
+        response = self.client.get(detail_url)
+        self.assertEqual(response.status_code, 404)
+
+    def test_category_name_is_required(self):
+        response = self.client.post(
+            self.list_url,
+            {},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("name", response.json())

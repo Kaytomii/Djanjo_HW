@@ -5,6 +5,7 @@ from main.models import (
     Buyer,
     BorrowRecord,
     Card,
+    Category,
     Contact,
     QuestionnaireResponse,
     Reader,
@@ -24,3 +25,4 @@ admin.site.register(Buyer)
 admin.site.register(Seller)
 admin.site.register(Product)
 admin.site.register(Sale)
+admin.site.register(Category)

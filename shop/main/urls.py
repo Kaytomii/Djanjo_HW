@@ -9,6 +9,12 @@ urlpatterns = [
     path('account/name/clear/', views.clear_account_name, name='clear_account_name'),
     path('account/preferences/', views.save_preferences, name='save_preferences'),
     path('statistics/', views.statistics, name='statistics'),
+    path('api/categories/', views.CategoryAPIView.as_view(), name='category-list-create'),
+    path(
+        'api/categories/<uuid:category_id>/',
+        views.CategoryAPIView.as_view(),
+        name='category-detail',
+    ),
     path('about', views.about, name='about'),
     path('questions/', views.questions, name='questions'),
     path('login/', views.login, name='login'),
