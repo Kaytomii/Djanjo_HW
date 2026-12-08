@@ -107,3 +107,62 @@ class BorrowRecord(models.Model):
 
     def __str__(self):
         return f"{self.reader} - {self.book}"
+
+
+class Buyer(models.Model):
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    phone = models.CharField(max_length=30)
+    email = models.EmailField()
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name}"
+
+
+class Seller(models.Model):
+    POSITION_CHOICES = [
+        ("salesperson", "Salesperson"),
+        ("senior_salesperson", "Senior salesperson"),
+        ("sales_manager", "Sales department manager"),
+    ]
+
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    phone = models.CharField(max_length=30)
+    email = models.EmailField()
+    hired_at = models.DateField()
+    position = models.CharField(max_length=30, choices=POSITION_CHOICES)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name}"
+
+
+class Product(models.Model):
+    name = models.CharField(max_length=150)
+    description = models.TextField()
+
+    def __str__(self):
+        return self.name
+
+
+class Sale(models.Model):
+    buyer = models.ForeignKey(
+        Buyer,
+        on_delete=models.PROTECT,
+        related_name="sales",
+    )
+    seller = models.ForeignKey(
+        Seller,
+        on_delete=models.PROTECT,
+        related_name="sales",
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.PROTECT,
+        related_name="sales",
+    )
+    sold_at = models.DateField()
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+
+    def __str__(self):
+        return f"{self.product} - {self.sold_at}"

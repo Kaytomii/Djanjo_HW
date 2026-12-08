@@ -25,14 +25,22 @@ from .forms import (
     YearForm,
     ContactForm,
     ReaderRegistrationForm,
+    BuyerForm,
+    ProductForm,
+    SaleForm,
+    SellerForm,
 )
 from .models import (
     Book,
+    Buyer,
     BorrowRecord,
     Card,
     Contact,
+    Product,
     QuestionnaireResponse,
     Reader,
+    Sale,
+    Seller,
     Tag,
 )
 
@@ -443,3 +451,52 @@ def reader_borrowed_books(request: HttpRequest, reader_id: int) -> HttpResponse:
         "main/reader_borrowed_books.html",
         {"reader": reader, "borrow_records": borrow_records},
     )
+
+
+def sales(request: HttpRequest) -> HttpResponse:
+    sale_list = Sale.objects.select_related("buyer", "seller", "product").order_by("-sold_at")
+    return render(request, "main/sales.html", {"sales": sale_list})
+
+
+def buyers(request: HttpRequest) -> HttpResponse:
+    return render(request, "main/buyers.html", {"buyers": Buyer.objects.all()})
+
+
+def sellers(request: HttpRequest) -> HttpResponse:
+    return render(request, "main/sellers.html", {"sellers": Seller.objects.all()})
+
+
+def products(request: HttpRequest) -> HttpResponse:
+    return render(request, "main/products.html", {"products": Product.objects.all()})
+
+
+def add_buyer(request: HttpRequest) -> HttpResponse:
+    form = BuyerForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("buyers")
+    return render(request, "main/business_form.html", {"form": form, "title": "Add buyer"})
+
+
+def add_seller(request: HttpRequest) -> HttpResponse:
+    form = SellerForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("sellers")
+    return render(request, "main/business_form.html", {"form": form, "title": "Add seller"})
+
+
+def add_product(request: HttpRequest) -> HttpResponse:
+    form = ProductForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("products")
+    return render(request, "main/business_form.html", {"form": form, "title": "Add product"})
+
+
+def add_sale(request: HttpRequest) -> HttpResponse:
+    form = SaleForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("sales")
+    return render(request, "main/business_form.html", {"form": form, "title": "Record sale"})

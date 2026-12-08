@@ -2,7 +2,15 @@ from django.test import TestCase
 
 from django.contrib.auth.models import Group, User
 
-from .models import Book, Contact, QuestionnaireResponse, Reader
+from .models import (
+    Book,
+    Buyer,
+    Contact,
+    Product,
+    QuestionnaireResponse,
+    Reader,
+    Seller,
+)
 
 
 # Перевіряємо збереження валідних відповідей і показ помилок для некоректних.
@@ -153,3 +161,45 @@ class LibraryViewTests(TestCase):
         self.client.login(username="reader2", password="StrongReader123")
         response = self.client.get("/library/readers/")
         self.assertEqual(response.status_code, 302)
+
+
+class SalesViewTests(TestCase):
+    def setUp(self):
+        self.buyer = Buyer.objects.create(
+            first_name="Alex",
+            last_name="Buyer",
+            phone="+10000000001",
+            email="alex@example.com",
+        )
+        self.seller = Seller.objects.create(
+            first_name="Sam",
+            last_name="Seller",
+            phone="+10000000002",
+            email="sam@example.com",
+            hired_at="2024-01-15",
+            position="salesperson",
+        )
+        self.product = Product.objects.create(
+            name="Laptop",
+            description="Portable computer",
+        )
+
+    def test_create_sale_and_display_related_records(self):
+        response = self.client.post(
+            "/sales/add/",
+            {
+                "buyer": self.buyer.id,
+                "seller": self.seller.id,
+                "product": self.product.id,
+                "sold_at": "2026-12-08",
+                "amount": "999.99",
+            },
+        )
+        self.assertRedirects(response, "/sales/")
+        self.assertEqual(self.buyer.sales.count(), 1)
+
+        response = self.client.get("/sales/")
+        self.assertContains(response, "Laptop")
+        self.assertContains(response, "Alex Buyer")
+        self.assertContains(response, "Sam Seller")
+        self.assertContains(response, "999.99")

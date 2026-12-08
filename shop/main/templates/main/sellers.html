@@ -1,0 +1,36 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Sellers{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="mb-0">Sellers</h1>
+        <a href="{% url 'add_seller' %}" class="btn btn-primary">Add seller</a>
+    </div>
+    <nav class="nav nav-pills mb-4">
+        <a class="nav-link" href="{% url 'sales' %}">Sales</a>
+        <a class="nav-link" href="{% url 'buyers' %}">Buyers</a>
+        <a class="nav-link active" href="{% url 'sellers' %}">Sellers</a>
+        <a class="nav-link" href="{% url 'products' %}">Products</a>
+    </nav>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Hire date</th><th>Position</th></tr></thead>
+            <tbody>
+                {% for seller in sellers %}
+                    <tr>
+                        <td>{{ seller.first_name }} {{ seller.last_name }}</td>
+                        <td>{{ seller.phone }}</td>
+                        <td>{{ seller.email }}</td>
+                        <td>{{ seller.hired_at }}</td>
+                        <td>{{ seller.get_position_display }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No sellers found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
