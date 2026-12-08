@@ -1,5 +1,5 @@
 {% load static %}
-<html lang="uk">
+<html lang="{% if request.COOKIES.language == 'en' %}en{% else %}uk{% endif %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,10 +7,11 @@
 
     <!-- Bootstrap 5 -->
     <link href="{% static 'main/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'main/css/account.css' %}" rel="stylesheet">
     <script defer src="{% static 'main/js/create_card.js' %}"></script>
 
 </head>
-<body class="bg-light">
+<body class="{% if request.COOKIES.theme == 'dark' %}theme-dark{% else %}bg-light{% endif %}">
 
     <!-- Меню -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -26,43 +27,49 @@
             <div class="collapse navbar-collapse" id="mainMenu">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link active" href="/">Головна</a>
+                        <a class="nav-link active" href="/">{% if request.COOKIES.language == 'en' %}Home{% else %}Головна{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/about">Про нас</a>
+                        <a class="nav-link" href="/about">{% if request.COOKIES.language == 'en' %}About{% else %}Про нас{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'questions' %}">Питання</a>
+                        <a class="nav-link" href="{% url 'questions' %}">{% if request.COOKIES.language == 'en' %}Questions{% else %}Питання{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'login' %}">Вхід</a>
+                        <a class="nav-link" href="{% url 'login' %}">{% if request.COOKIES.language == 'en' %}Login{% else %}Вхід{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'numbers' %}">Числа</a>
+                        <a class="nav-link" href="{% url 'numbers' %}">{% if request.COOKIES.language == 'en' %}Numbers{% else %}Числа{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'registration' %}">Реєстрація</a>
+                        <a class="nav-link" href="{% url 'registration' %}">{% if request.COOKIES.language == 'en' %}Registration{% else %}Реєстрація{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'programmer_day' %}">День програміста</a>
+                        <a class="nav-link" href="{% url 'programmer_day' %}">{% if request.COOKIES.language == 'en' %}Programmer's Day{% else %}День програміста{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'contacts' %}">Телефонна книга</a>
+                        <a class="nav-link" href="{% url 'contacts' %}">{% if request.COOKIES.language == 'en' %}Contacts{% else %}Телефонна книга{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'countries' %}">Країни</a>
+                        <a class="nav-link" href="{% url 'countries' %}">{% if request.COOKIES.language == 'en' %}Countries{% else %}Країни{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'regions' %}">Регіони</a>
+                        <a class="nav-link" href="{% url 'regions' %}">{% if request.COOKIES.language == 'en' %}Regions{% else %}Регіони{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'countries_by_language' %}">Мови</a>
+                        <a class="nav-link" href="{% url 'countries_by_language' %}">{% if request.COOKIES.language == 'en' %}Languages{% else %}Мови{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'library_books' %}">Книги</a>
+                        <a class="nav-link" href="{% url 'library_books' %}">{% if request.COOKIES.language == 'en' %}Books{% else %}Книги{% endif %}</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'sales' %}">Sales</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'account' %}">{% if request.COOKIES.language == 'en' %}Account{% else %}Кабінет{% endif %}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'statistics' %}">{% if request.COOKIES.language == 'en' %}Statistics{% else %}Статистика{% endif %}</a>
                     </li>
                     {% if user.is_authenticated %}
                         {% if user.is_staff or user.is_superuser %}
@@ -71,21 +78,21 @@
                             </li>
                         {% endif %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'django_logout' %}">Вихід</a>
+                            <a class="nav-link" href="{% url 'django_logout' %}">{% if request.COOKIES.language == 'en' %}Log out{% else %}Вихід{% endif %}</a>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'django_login' %}">Увійти</a>
+                            <a class="nav-link" href="{% url 'django_login' %}">{% if request.COOKIES.language == 'en' %}Sign in{% else %}Увійти{% endif %}</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'reader_register' %}">Реєстрація читача</a>
+                            <a class="nav-link" href="{% url 'reader_register' %}">{% if request.COOKIES.language == 'en' %}Reader registration{% else %}Реєстрація читача{% endif %}</a>
                         </li>
                     {% endif %}
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Послуги</a>
+                        <a class="nav-link" href="#">{% if request.COOKIES.language == 'en' %}Services{% else %}Послуги{% endif %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Контакти</a>
+                        <a class="nav-link" href="#">{% if request.COOKIES.language == 'en' %}Contact{% else %}Контакти{% endif %}</a>
                     </li>
                 </ul>
             </div>
@@ -94,6 +101,28 @@
 
     <!-- Основний контент -->
     <main class="container mt-4">
+        {% if request.COOKIES.account_name and request.path != '/account/' and request.path != '/rules/' %}
+            <div class="alert alert-primary">
+                {% if request.COOKIES.language == 'en' %}
+                    Welcome, {{ request.COOKIES.account_name }}! Nice to see you again!
+                {% else %}
+                    Вітаємо, {{ request.COOKIES.account_name }}! Радий знову вас бачити!
+                {% endif %}
+            </div>
+        {% elif not request.COOKIES.account_name and request.path != '/account/' and request.path != '/rules/' %}
+            <form method="post" action="{% url 'save_account_name' %}" class="row g-2 align-items-end mb-4 p-3 bg-white rounded-3 shadow-sm">
+                {% csrf_token %}
+                <div class="col">
+                    <label for="quick-name" class="form-label">
+                        {% if request.COOKIES.language == 'en' %}Enter your name{% else %}Введіть своє ім'я{% endif %}
+                    </label>
+                    <input id="quick-name" name="name" maxlength="50" required class="form-control">
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-primary" type="submit">{% if request.COOKIES.language == 'en' %}Save{% else %}Зберегти{% endif %}</button>
+                </div>
+            </form>
+        {% endif %}
     {% block content %}
         {% endblock %}
   <form action="{% url 'search' %}">
@@ -137,7 +166,7 @@
     <!-- Підвал -->
     <footer class="bg-dark text-white text-center py-3 mt-5">
         <div class="container">
-            <p class="mb-0">© 2026 Мій сайт. Усі права захищені.</p>
+            <p class="mb-0">© 2026 {% if request.COOKIES.language == 'en' %}My website. All rights reserved.{% else %}Мій сайт. Усі права захищені.{% endif %}</p>
         </div>
     </footer>
 

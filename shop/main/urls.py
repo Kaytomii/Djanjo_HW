@@ -3,6 +3,12 @@ from . import views
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('rules/', views.rules, name='rules'),
+    path('account/', views.account, name='account'),
+    path('account/name/', views.save_account_name, name='save_account_name'),
+    path('account/name/clear/', views.clear_account_name, name='clear_account_name'),
+    path('account/preferences/', views.save_preferences, name='save_preferences'),
+    path('statistics/', views.statistics, name='statistics'),
     path('about', views.about, name='about'),
     path('questions/', views.questions, name='questions'),
     path('login/', views.login, name='login'),

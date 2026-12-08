@@ -1,0 +1,108 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}{% if language == 'en' %}My account{% else %}Особистий кабінет{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <section class="account-hero p-4 p-md-5 rounded-4 shadow-sm mb-4">
+            {% if language == 'en' %}
+                <span class="badge text-bg-primary mb-3">Personal dashboard</span>
+                {% if name %}
+                    <h1 class="display-6 fw-bold">Welcome, {{ name }}! Nice to see you again!</h1>
+                    <p class="lead mb-0">Manage your interface preferences and check your visit history.</p>
+                {% else %}
+                    <h1 class="display-6 fw-bold">Welcome to your account</h1>
+                    <p class="lead mb-0">Add your name to receive a personal greeting next time.</p>
+                {% endif %}
+            {% else %}
+                <span class="badge text-bg-primary mb-3">Особистий кабінет</span>
+                {% if name %}
+                    <h1 class="display-6 fw-bold">Вітаємо, {{ name }}! Радий знову вас бачити!</h1>
+                    <p class="lead mb-0">Керуйте налаштуваннями інтерфейсу та переглядайте історію відвідувань.</p>
+                {% else %}
+                    <h1 class="display-6 fw-bold">Вітаємо в особистому кабінеті</h1>
+                    <p class="lead mb-0">Додайте ім'я, щоб отримувати персональне привітання.</p>
+                {% endif %}
+            {% endif %}
+        </section>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <section class="p-4 bg-white rounded-4 shadow-sm h-100">
+                    <h2 class="h4 mb-3">{% if language == 'en' %}Personal greeting{% else %}Персональне привітання{% endif %}</h2>
+                    {% if name %}
+                        <form method="post" action="{% url 'clear_account_name' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger">
+                                {% if language == 'en' %}Remove saved name{% else %}Видалити збережене ім'я{% endif %}
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{% url 'save_account_name' %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="{{ name_form.name.id_for_label }}" class="form-label">
+                                    {% if language == 'en' %}Your name{% else %}Ваше ім'я{% endif %}
+                                </label>
+                                {{ name_form.name }}
+                                {% for error in name_form.name.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                {% if language == 'en' %}Save name{% else %}Зберегти ім'я{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                    <p class="form-text mt-3 mb-0">
+                        {% if language == 'en' %}Your name is stored in a cookie for 7 days.{% else %}Ім'я зберігається у Cookie протягом 7 днів.{% endif %}
+                    </p>
+                </section>
+            </div>
+
+            <div class="col-md-6">
+                <section class="p-4 bg-white rounded-4 shadow-sm h-100">
+                    <h2 class="h4 mb-3">{% if language == 'en' %}Interface preferences{% else %}Налаштування інтерфейсу{% endif %}</h2>
+                    <form method="post" action="{% url 'save_preferences' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ preferences_form.theme.id_for_label }}" class="form-label">
+                                {% if language == 'en' %}Theme{% else %}Тема оформлення{% endif %}
+                            </label>
+                            <select name="theme" id="{{ preferences_form.theme.id_for_label }}" class="form-select">
+                                <option value="light" {% if theme == 'light' %}selected{% endif %}>
+                                    {% if language == 'en' %}Light{% else %}Світла{% endif %}
+                                </option>
+                                <option value="dark" {% if theme == 'dark' %}selected{% endif %}>
+                                    {% if language == 'en' %}Dark{% else %}Темна{% endif %}
+                                </option>
+                            </select>
+                            {% for error in preferences_form.theme.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ preferences_form.language.id_for_label }}" class="form-label">
+                                {% if language == 'en' %}Language{% else %}Мова{% endif %}
+                            </label>
+                            <select name="language" id="{{ preferences_form.language.id_for_label }}" class="form-select">
+                                <option value="uk" {% if language == 'uk' %}selected{% endif %}>Українська</option>
+                                <option value="en" {% if language == 'en' %}selected{% endif %}>English</option>
+                            </select>
+                            {% for error in preferences_form.language.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            {% if language == 'en' %}Save preferences{% else %}Зберегти налаштування{% endif %}
+                        </button>
+                    </form>
+                </section>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'statistics' %}" class="btn btn-outline-primary">
+                {% if language == 'en' %}View visit statistics{% else %}Переглянути статистику відвідувань{% endif %}
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -217,3 +217,21 @@ class SaleForm(forms.ModelForm):
             "sold_at": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
             "amount": forms.NumberInput(attrs={"class": "form-control", "min": "0.01", "step": "0.01"}),
         }
+
+
+class AccountNameForm(forms.Form):
+    name = forms.CharField(
+        max_length=50,
+        widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "given-name"}),
+    )
+
+
+class InterfacePreferencesForm(forms.Form):
+    theme = forms.ChoiceField(
+        choices=[("light", "Light"), ("dark", "Dark")],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    language = forms.ChoiceField(
+        choices=[("uk", "Українська"), ("en", "English")],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )

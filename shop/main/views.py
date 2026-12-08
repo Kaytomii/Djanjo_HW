@@ -29,6 +29,8 @@ from .forms import (
     ProductForm,
     SaleForm,
     SellerForm,
+    AccountNameForm,
+    InterfacePreferencesForm,
 )
 from .models import (
     Book,
@@ -500,3 +502,136 @@ def add_sale(request: HttpRequest) -> HttpResponse:
         form.save()
         return redirect("sales")
     return render(request, "main/business_form.html", {"form": form, "title": "Record sale"})
+
+
+def rules(request: HttpRequest) -> HttpResponse:
+    if request.method == "POST":
+        response = redirect("home")
+        response.set_cookie(
+            "accepted_rules",
+            "1",
+            max_age=365 * 24 * 60 * 60,
+            httponly=True,
+            samesite="Lax",
+        )
+        return response
+    return render(
+        request,
+        "main/rules.html",
+        {"language": request.COOKIES.get("language", "uk")},
+    )
+
+
+def account(request: HttpRequest) -> HttpResponse:
+    return render(
+        request,
+        "main/account.html",
+        {
+            "name_form": AccountNameForm(),
+            "preferences_form": InterfacePreferencesForm(
+                initial={
+                    "theme": request.COOKIES.get("theme", "light"),
+                    "language": request.COOKIES.get("language", "uk"),
+                }
+            ),
+            "name": request.COOKIES.get("account_name", ""),
+            "language": request.COOKIES.get("language", "uk"),
+            "theme": request.COOKIES.get("theme", "light"),
+        },
+    )
+
+
+def save_account_name(request: HttpRequest) -> HttpResponse:
+    if request.method != "POST":
+        return redirect("account")
+
+    form = AccountNameForm(request.POST)
+    if not form.is_valid():
+        return render(
+            request,
+            "main/account.html",
+            {
+                "name_form": form,
+                "preferences_form": InterfacePreferencesForm(
+                    initial={
+                        "theme": request.COOKIES.get("theme", "light"),
+                        "language": request.COOKIES.get("language", "uk"),
+                    }
+                ),
+                "name": request.COOKIES.get("account_name", ""),
+                "language": request.COOKIES.get("language", "uk"),
+                "theme": request.COOKIES.get("theme", "light"),
+            },
+        )
+
+    response = redirect("account")
+    response.set_cookie(
+        "account_name",
+        form.cleaned_data["name"].strip(),
+        max_age=7 * 24 * 60 * 60,
+        httponly=True,
+        samesite="Lax",
+    )
+    return response
+
+
+def clear_account_name(request: HttpRequest) -> HttpResponse:
+    if request.method != "POST":
+        return redirect("account")
+    response = redirect("account")
+    response.delete_cookie("account_name", samesite="Lax")
+    return response
+
+
+def save_preferences(request: HttpRequest) -> HttpResponse:
+    if request.method != "POST":
+        return redirect("account")
+
+    form = InterfacePreferencesForm(request.POST)
+    if form.is_valid():
+        response = redirect("account")
+        response.set_cookie(
+            "theme",
+            form.cleaned_data["theme"],
+            max_age=365 * 24 * 60 * 60,
+            httponly=True,
+            samesite="Lax",
+        )
+        response.set_cookie(
+            "language",
+            form.cleaned_data["language"],
+            max_age=365 * 24 * 60 * 60,
+            httponly=True,
+            samesite="Lax",
+        )
+        return response
+    return render(
+        request,
+        "main/account.html",
+        {
+            "name_form": AccountNameForm(),
+            "preferences_form": form,
+            "name": request.COOKIES.get("account_name", ""),
+            "language": request.COOKIES.get("language", "uk"),
+            "theme": request.COOKIES.get("theme", "light"),
+        },
+    )
+
+
+def statistics(request: HttpRequest) -> HttpResponse:
+    try:
+        visit_count = max(0, int(request.COOKIES.get("visit_count", "0"))) + 1
+    except (TypeError, ValueError):
+        visit_count = 0
+
+    return render(
+        request,
+        "main/statistics.html",
+        {
+            "name": request.COOKIES.get("account_name", ""),
+            "visit_count": visit_count,
+            "theme": request.COOKIES.get("theme", "light"),
+            "language": request.COOKIES.get("language", "uk"),
+            "last_visit": request.COOKIES.get("last_visit", ""),
+        },
+    )

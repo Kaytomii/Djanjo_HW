@@ -1,0 +1,48 @@
+body {
+    min-height: 100vh;
+}
+
+.account-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #e8f1ff 100%);
+}
+
+.stat-card {
+    background: #f3f6fa;
+}
+
+.theme-dark {
+    background: #111827 !important;
+    color: #e5e7eb;
+}
+
+.theme-dark main .bg-white,
+.theme-dark main .account-hero {
+    background: #1f2937 !important;
+    color: #e5e7eb;
+}
+
+.theme-dark .account-hero {
+    background: linear-gradient(135deg, #1f2937 0%, #26364d 100%) !important;
+}
+
+.theme-dark .stat-card {
+    background: #374151;
+}
+
+.theme-dark .text-muted,
+.theme-dark .form-text {
+    color: #cbd5e1 !important;
+}
+
+.theme-dark .table {
+    --bs-table-color: #e5e7eb;
+    --bs-table-bg: #1f2937;
+    --bs-table-border-color: #4b5563;
+}
+
+.theme-dark .form-control,
+.theme-dark .form-select {
+    background-color: #111827;
+    border-color: #4b5563;
+    color: #e5e7eb;
+}

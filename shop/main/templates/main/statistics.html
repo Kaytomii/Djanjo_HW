@@ -1,0 +1,51 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}{% if language == 'en' %}Visit statistics{% else %}Статистика відвідувань{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <section class="p-4 p-md-5 bg-white rounded-4 shadow-sm">
+            <span class="badge text-bg-primary mb-3">
+                {% if language == 'en' %}Cookie statistics{% else %}Статистика Cookies{% endif %}
+            </span>
+            <h1 class="h2 mb-4">{% if language == 'en' %}Your visit history{% else %}Історія ваших відвідувань{% endif %}</h1>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="stat-card p-3 rounded-3 h-100">
+                        <div class="small text-muted">{% if language == 'en' %}Name{% else %}Ім'я{% endif %}</div>
+                        <div class="fs-5 fw-semibold">{{ name|default:"—" }}</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card p-3 rounded-3 h-100">
+                        <div class="small text-muted">{% if language == 'en' %}Total visits{% else %}Усього відвідувань{% endif %}</div>
+                        <div class="fs-5 fw-semibold">{{ visit_count }}</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card p-3 rounded-3 h-100">
+                        <div class="small text-muted">{% if language == 'en' %}Current theme{% else %}Поточна тема{% endif %}</div>
+                        <div class="fs-5 fw-semibold">
+                            {% if theme == 'dark' %}
+                                {% if language == 'en' %}Dark{% else %}Темна{% endif %}
+                            {% else %}
+                                {% if language == 'en' %}Light{% else %}Світла{% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card p-3 rounded-3 h-100">
+                        <div class="small text-muted">{% if language == 'en' %}Last visit{% else %}Останнє відвідування{% endif %}</div>
+                        <div class="fw-semibold">{{ last_visit|default:"—" }}</div>
+                    </div>
+                </div>
+            </div>
+            <a href="{% url 'account' %}" class="btn btn-primary mt-4">
+                {% if language == 'en' %}Back to account{% else %}До кабінету{% endif %}
+            </a>
+        </section>
+    </div>
+</div>
+{% endblock %}

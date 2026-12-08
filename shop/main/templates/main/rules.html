@@ -1,0 +1,39 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}{% if language == 'en' %}Site rules{% else %}Правила сайту{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <section class="p-4 p-md-5 bg-white rounded-4 shadow-sm">
+            {% if language == 'en' %}
+                <span class="badge text-bg-primary mb-3">Welcome</span>
+                <h1 class="h2">Before you continue</h1>
+                <p class="text-muted">Please accept the site rules to continue browsing.</p>
+                <ul class="mb-4">
+                    <li>Use the site respectfully and lawfully.</li>
+                    <li>Your interface preferences and visit statistics are stored in browser cookies.</li>
+                    <li>You can clear your personal name cookie at any time from your account page.</li>
+                </ul>
+                <form method="post">
+                    {% csrf_token %}
+                    <button class="btn btn-primary" type="submit">Accept and continue</button>
+                </form>
+            {% else %}
+                <span class="badge text-bg-primary mb-3">Вітаємо</span>
+                <h1 class="h2">Перш ніж продовжити</h1>
+                <p class="text-muted">Прийміть правила сайту, щоб продовжити перегляд.</p>
+                <ul class="mb-4">
+                    <li>Користуйтеся сайтом відповідально та законно.</li>
+                    <li>Налаштування інтерфейсу та статистика відвідувань зберігаються у Cookies браузера.</li>
+                    <li>Cookie з вашим ім'ям можна видалити на сторінці особистого кабінету.</li>
+                </ul>
+                <form method="post">
+                    {% csrf_token %}
+                    <button class="btn btn-primary" type="submit">Прийняти та продовжити</button>
+                </form>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

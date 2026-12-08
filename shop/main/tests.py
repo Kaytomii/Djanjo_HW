@@ -13,8 +13,14 @@ from .models import (
 )
 
 
+class RulesAcceptedTestCase(TestCase):
+    def setUp(self):
+        super().setUp()
+        self.client.cookies["accepted_rules"] = "1"
+
+
 # Перевіряємо збереження валідних відповідей і показ помилок для некоректних.
-class QuestionnaireViewTests(TestCase):
+class QuestionnaireViewTests(RulesAcceptedTestCase):
     def test_valid_submission_is_saved(self):
         response = self.client.post(
             "/questions/",
@@ -57,8 +63,9 @@ class QuestionnaireViewTests(TestCase):
         self.assertEqual(QuestionnaireResponse.objects.count(), 0)
 
 
-class ContactViewTests(TestCase):
+class ContactViewTests(RulesAcceptedTestCase):
     def setUp(self):
+        super().setUp()
         self.contact = Contact.objects.create(
             first_name="Ivan",
             last_name="Petrenko",
@@ -103,8 +110,9 @@ class ContactViewTests(TestCase):
         self.assertFalse(Contact.objects.filter(id=self.contact.id).exists())
 
 
-class LibraryViewTests(TestCase):
+class LibraryViewTests(RulesAcceptedTestCase):
     def setUp(self):
+        super().setUp()
         Book.objects.create(
             title="Available Book",
             author="Author One",
@@ -163,8 +171,9 @@ class LibraryViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
 
 
-class SalesViewTests(TestCase):
+class SalesViewTests(RulesAcceptedTestCase):
     def setUp(self):
+        super().setUp()
         self.buyer = Buyer.objects.create(
             first_name="Alex",
             last_name="Buyer",
@@ -203,3 +212,45 @@ class SalesViewTests(TestCase):
         self.assertContains(response, "Alex Buyer")
         self.assertContains(response, "Sam Seller")
         self.assertContains(response, "999.99")
+
+
+class AccountCookieTests(TestCase):
+    def test_rules_gate_and_visit_counter(self):
+        response = self.client.get("/")
+        self.assertRedirects(response, "/rules/", fetch_redirect_response=False)
+        self.assertEqual(self.client.cookies["visit_count"].value, "1")
+
+        response = self.client.get("/rules/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.cookies["visit_count"].value, "2")
+        self.assertIn("last_visit", self.client.cookies)
+
+    def test_account_preferences_and_name_cookies(self):
+        self.client.cookies["accepted_rules"] = "1"
+        response = self.client.post(
+            "/account/name/",
+            {"name": "Andrew"},
+        )
+        self.assertRedirects(response, "/account/", fetch_redirect_response=False)
+        self.assertEqual(self.client.cookies["account_name"].value, "Andrew")
+        self.assertEqual(self.client.cookies["account_name"]["max-age"], 604800)
+
+        response = self.client.post(
+            "/account/preferences/",
+            {"theme": "dark", "language": "en"},
+        )
+        self.assertRedirects(response, "/account/", fetch_redirect_response=False)
+        self.assertEqual(self.client.cookies["theme"].value, "dark")
+        self.assertEqual(self.client.cookies["language"].value, "en")
+
+        response = self.client.get("/statistics/")
+        self.assertContains(response, "Andrew")
+        self.assertContains(response, "Dark")
+
+        self.client.post("/account/name/clear/")
+        self.assertEqual(self.client.cookies["account_name"].value, "")
+
+    def test_request_limit_blocks_the_eleventh_request_in_a_minute(self):
+        responses = [self.client.get("/rules/") for _ in range(11)]
+        self.assertTrue(all(response.status_code == 200 for response in responses[:10]))
+        self.assertEqual(responses[10].status_code, 429)
