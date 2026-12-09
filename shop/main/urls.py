@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from . import api_views
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -14,6 +15,32 @@ urlpatterns = [
         'api/categories/<uuid:category_id>/',
         views.CategoryAPIView.as_view(),
         name='category-detail',
+    ),
+    path('api/fortunes/random/', api_views.FortuneAPIView.as_view(), name='random-fortune'),
+    path('api/numbers/random/', api_views.RandomNumberAPIView.as_view(), name='random-number'),
+    path('api/numbers/set/', api_views.RandomNumberSetAPIView.as_view(), name='random-number-set'),
+    path('api/poems/random/', api_views.RandomPoemAPIView.as_view(), name='random-poem'),
+    path(
+        'api/poems/random/author/<slug:author_slug>/',
+        api_views.RandomPoemByAuthorAPIView.as_view(),
+        name='random-poem-by-author',
+    ),
+    path(
+        'api/poems/random/theme/<slug:theme_slug>/',
+        api_views.RandomPoemByThemeAPIView.as_view(),
+        name='random-poem-by-theme',
+    ),
+    path('api/poems/authors/', api_views.PoemAuthorsAPIView.as_view(), name='poem-authors'),
+    path('api/poems/themes/', api_views.PoemThemesAPIView.as_view(), name='poem-themes'),
+    path(
+        'api/poems/authors/<slug:author_slug>/titles/',
+        api_views.PoemTitlesByAuthorAPIView.as_view(),
+        name='poem-titles-by-author',
+    ),
+    path(
+        'api/poems/themes/<slug:theme_slug>/titles/',
+        api_views.PoemTitlesByThemeAPIView.as_view(),
+        name='poem-titles-by-theme',
     ),
     path('about', views.about, name='about'),
     path('questions/', views.questions, name='questions'),

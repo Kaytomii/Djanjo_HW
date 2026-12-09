@@ -7,6 +7,7 @@ from .models import (
     Buyer,
     Category,
     Contact,
+    PoemAuthor,
     Product,
     QuestionnaireResponse,
     Reader,
@@ -312,3 +313,63 @@ class CategoryAPITests(TestCase):
         )
         self.assertEqual(response.status_code, 400)
         self.assertIn("name", response.json())
+
+
+class UtilityServiceAPITests(TestCase):
+    def test_fortune_and_random_number_endpoints(self):
+        response = self.client.get("/api/fortunes/random/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("fortune", response.json())
+
+        response = self.client.get("/api/numbers/random/")
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(response.json()["number"], 0)
+        self.assertLessEqual(response.json()["number"], 100)
+
+        response = self.client.get("/api/numbers/random/?minimum=12&maximum=12")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["number"], 12)
+
+        response = self.client.get("/api/numbers/random/?minimum=8&maximum=3")
+        self.assertEqual(response.status_code, 400)
+
+        response = self.client.get(
+            "/api/numbers/set/?minimum=4&maximum=9&count=7"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["numbers"]), 7)
+        self.assertTrue(all(4 <= number <= 9 for number in response.json()["numbers"]))
+
+        response = self.client.get("/api/numbers/set/?count=101")
+        self.assertEqual(response.status_code, 400)
+
+    def test_poem_endpoints(self):
+        self.assertGreater(PoemAuthor.objects.count(), 0)
+
+        response = self.client.get("/api/poems/random/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text", response.json())
+
+        response = self.client.get("/api/poems/random/author/avery-lane/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["author"], "Avery Lane")
+
+        response = self.client.get("/api/poems/random/theme/love/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["theme"], "Love")
+
+        response = self.client.get("/api/poems/authors/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(any(author["name"] == "Avery Lane" for author in response.json()))
+
+        response = self.client.get("/api/poems/themes/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(any(theme["slug"] == "love" for theme in response.json()))
+
+        response = self.client.get("/api/poems/authors/avery-lane/titles/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("First Light", response.json()["titles"])
+
+        response = self.client.get("/api/poems/themes/love/titles/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("A Shared Window", response.json()["titles"])

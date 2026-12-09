@@ -78,7 +78,7 @@ class RequestLimitMiddleware:
 
 
 class RulesAccessMiddleware:
-    exempt_paths = ("/rules/", "/static/", "/media/", "/favicon.ico")
+    exempt_paths = ("/rules/", "/static/", "/media/", "/favicon.ico", "/api/")
 
     def __init__(self, get_response):
         self.get_response = get_response

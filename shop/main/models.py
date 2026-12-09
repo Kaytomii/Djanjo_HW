@@ -175,3 +175,37 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class PoemAuthor(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=120, unique=True)
+
+    def __str__(self):
+        return self.name
+
+
+class PoemTheme(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=120, unique=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Poem(models.Model):
+    title = models.CharField(max_length=150)
+    text = models.TextField()
+    author = models.ForeignKey(
+        PoemAuthor,
+        on_delete=models.CASCADE,
+        related_name="poems",
+    )
+    theme = models.ForeignKey(
+        PoemTheme,
+        on_delete=models.CASCADE,
+        related_name="poems",
+    )
+
+    def __str__(self):
+        return self.title
